@@ -153,7 +153,7 @@ describe 'redis::sentinel' do
 
         it { is_expected.to compile.and_raise_error(%r{sentinel_id}) }
       end
-      
+
       describe 'with custom parameters' do
         let(:pre_condition) do
           <<-PUPPET
