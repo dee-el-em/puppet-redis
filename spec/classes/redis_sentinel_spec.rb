@@ -200,6 +200,9 @@ describe 'redis::sentinel' do
             tls_cert_file: '/etc/pki/cert.pem',
             tls_key_file: '/etc/pki/privkey.pem',
             tls_key_file_pass: '_VALUE_',
+            tls_client_cert_file: '/etc/pki/client-cert.pem',
+            tls_client_key_file: '/etc/pki/client-privkey.pem',
+            tls_client_key_file_pass: '_CLIENT_VALUE_',
             tls_ca_cert_file: '/etc/pki/cacert.pem',
             tls_ca_cert_dir: '/etc/pki/cacerts',
             tls_auth_clients: 'yes',
@@ -238,6 +241,9 @@ describe 'redis::sentinel' do
             tls-cert-file /etc/pki/cert.pem
             tls-key-file /etc/pki/privkey.pem
             tls-key-file-pass _VALUE_
+            tls-client-cert-file /etc/pki/client-cert.pem
+            tls-client-key-file /etc/pki/client-privkey.pem
+            tls-client-key-file-pass _CLIENT_VALUE_
             tls-ca-cert-file /etc/pki/cacert.pem
             tls-ca-cert-dir /etc/pki/cacerts
             tls-auth-clients yes
@@ -253,6 +259,70 @@ describe 'redis::sentinel' do
         it { is_expected.to contain_file(config_file_orig).with_content(expected_content) }
 
         it { is_expected.to contain_package(sentinel_package_name).with_ensure('latest') }
+      end
+
+      describe 'with TLS but without client certificate files' do
+        let(:params) do
+          {
+            sentinel_tls_port: 26_380,
+            tls_cert_file: '/etc/pki/cert.pem',
+            tls_key_file: '/etc/pki/privkey.pem',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file(config_file_orig)
+            .with_content(%r{^tls-cert-file /etc/pki/cert\.pem$})
+            .without_content(%r{^tls-client-})
+        end
+      end
+
+      describe 'with tls_client_cert_file but without tls_client_key_file' do
+        let(:params) do
+          {
+            sentinel_tls_port: 26_380,
+            tls_cert_file: '/etc/pki/cert.pem',
+            tls_key_file: '/etc/pki/privkey.pem',
+            tls_client_cert_file: '/etc/pki/client-cert.pem',
+          }
+        end
+
+        it { is_expected.to compile.and_raise_error(%r{tls_client_cert_file and tls_client_key_file must be set together}) }
+      end
+
+      describe 'with tls_client_key_file but without tls_client_cert_file' do
+        let(:params) do
+          {
+            sentinel_tls_port: 26_380,
+            tls_cert_file: '/etc/pki/cert.pem',
+            tls_key_file: '/etc/pki/privkey.pem',
+            tls_client_key_file: '/etc/pki/client-privkey.pem',
+          }
+        end
+
+        it { is_expected.to compile.and_raise_error(%r{tls_client_cert_file and tls_client_key_file must be set together}) }
+      end
+
+      describe 'with a Sensitive tls_client_key_file_pass' do
+        let(:params) do
+          {
+            sentinel_tls_port: 26_380,
+            tls_cert_file: '/etc/pki/cert.pem',
+            tls_key_file: '/etc/pki/privkey.pem',
+            tls_client_cert_file: '/etc/pki/client-cert.pem',
+            tls_client_key_file: '/etc/pki/client-privkey.pem',
+            tls_client_key_file_pass: sensitive('secret'),
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file(config_file_orig)
+            .with_content(sensitive(%r{^tls-client-key-file-pass secret$}))
+        end
       end
 
       describe 'with Sensitive passwords' do
