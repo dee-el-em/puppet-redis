@@ -59,6 +59,13 @@ tls-key-file <%= $redis::sentinel::tls_key_file %>
 <% if $redis::sentinel::tls_key_file_pass { -%>
 tls-key-file-pass <%= $redis::sentinel::tls_key_file_pass %>
 <%- } -%>
+<% if $redis::sentinel::tls_client_cert_file { -%>
+tls-client-cert-file <%= $redis::sentinel::tls_client_cert_file %>
+tls-client-key-file <%= $redis::sentinel::tls_client_key_file %>
+<% if $redis::sentinel::tls_client_key_file_pass { -%>
+tls-client-key-file-pass <%= $redis::sentinel::tls_client_key_file_pass %>
+<%- } -%>
+<%- } -%>
 <% if $redis::sentinel::tls_ca_cert_file { -%>
 tls-ca-cert-file <%= $redis::sentinel::tls_ca_cert_file %>
 <%- } -%>

@@ -135,6 +135,20 @@
 #   Passphrase to encrypt the private key file.
 #   A Sensitive value keeps the rendered config file Sensitive.
 #
+# @param tls_client_cert_file
+#   Specify which X.509 certificate file to use for outgoing TLS connections
+#   (to the monitored instances and the other Sentinels, see `tls_replication`).
+#   Without it, the certificate of `tls_cert_file` is also used for outgoing
+#   connections. Needs `tls_client_key_file`.
+#
+# @param tls_client_key_file
+#   Specify which private key file to use for the outgoing TLS connections.
+#   Needs `tls_client_cert_file`.
+#
+# @param tls_client_key_file_pass
+#   Passphrase to encrypt the client private key file.
+#   A Sensitive value keeps the rendered config file Sensitive.
+#
 # @param tls_ca_cert_file
 #   Specify which X.509 CA certificate(s) bundle file to use.
 #
@@ -234,6 +248,9 @@ class redis::sentinel (
   Optional[Stdlib::Absolutepath] $tls_cert_file = undef,
   Optional[Stdlib::Absolutepath] $tls_key_file = undef,
   Optional[Variant[String[1], Sensitive[String[1]], Deferred]] $tls_key_file_pass = undef,
+  Optional[Stdlib::Absolutepath] $tls_client_cert_file = undef,
+  Optional[Stdlib::Absolutepath] $tls_client_key_file = undef,
+  Optional[Variant[String[1], Sensitive[String[1]]]] $tls_client_key_file_pass = undef,
   Optional[Stdlib::Absolutepath] $tls_ca_cert_file = undef,
   Optional[Stdlib::Absolutepath] $tls_ca_cert_dir = undef,
   Enum['yes', 'no', 'optional'] $tls_auth_clients = 'no',
@@ -245,6 +262,10 @@ class redis::sentinel (
   Array[String[1]] $acls = [],
   Boolean $manage_redis = true,
 ) {
+  if ($tls_client_cert_file =~ Undef) != ($tls_client_key_file =~ Undef) {
+    fail('redis::sentinel: tls_client_cert_file and tls_client_key_file must be set together')
+  }
+
   $auth_pass_unsensitive = if $auth_pass =~ Sensitive {
     $auth_pass.unwrap
   } else {
