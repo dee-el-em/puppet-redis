@@ -1650,6 +1650,9 @@ The following parameters are available in the `redis::sentinel` class:
 * [`tls_cert_file`](#-redis--sentinel--tls_cert_file)
 * [`tls_key_file`](#-redis--sentinel--tls_key_file)
 * [`tls_key_file_pass`](#-redis--sentinel--tls_key_file_pass)
+* [`tls_client_cert_file`](#-redis--sentinel--tls_client_cert_file)
+* [`tls_client_key_file`](#-redis--sentinel--tls_client_key_file)
+* [`tls_client_key_file_pass`](#-redis--sentinel--tls_client_key_file_pass)
 * [`tls_ca_cert_file`](#-redis--sentinel--tls_ca_cert_file)
 * [`tls_ca_cert_dir`](#-redis--sentinel--tls_ca_cert_dir)
 * [`tls_auth_clients`](#-redis--sentinel--tls_auth_clients)
@@ -1988,6 +1991,35 @@ Default value: `undef`
 Data type: `Optional[Variant[String[1], Sensitive[String[1]], Deferred]]`
 
 Passphrase to encrypt the private key file.
+A Sensitive value keeps the rendered config file Sensitive.
+
+Default value: `undef`
+
+##### <a name="-redis--sentinel--tls_client_cert_file"></a>`tls_client_cert_file`
+
+Data type: `Optional[Stdlib::Absolutepath]`
+
+Specify which X.509 certificate file to use for outgoing TLS connections
+(to the monitored instances and the other Sentinels, see `tls_replication`).
+Without it, the certificate of `tls_cert_file` is also used for outgoing
+connections. Needs `tls_client_key_file`.
+
+Default value: `undef`
+
+##### <a name="-redis--sentinel--tls_client_key_file"></a>`tls_client_key_file`
+
+Data type: `Optional[Stdlib::Absolutepath]`
+
+Specify which private key file to use for the outgoing TLS connections.
+Needs `tls_client_cert_file`.
+
+Default value: `undef`
+
+##### <a name="-redis--sentinel--tls_client_key_file_pass"></a>`tls_client_key_file_pass`
+
+Data type: `Optional[Variant[String[1], Sensitive[String[1]]]]`
+
+Passphrase to encrypt the client private key file.
 A Sensitive value keeps the rendered config file Sensitive.
 
 Default value: `undef`
